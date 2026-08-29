@@ -1,37 +1,21 @@
-import java.io.BufferedInputStream;
-import java.io.DataInputStream;
-import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
+void main() throws IOException {
+    ServerSocket serverSocket = new ServerSocket(5000);
+    System.out.println("Waiting for client...");
 
-public class Server {
-    public Server(int port) {
-        try {
-            ServerSocket serverSocket = new ServerSocket(port);
-            System.out.println("Server Started");
-            System.out.println("Waiting for connection...");
+    System.out.println(serverSocket);
 
-            Socket socket = serverSocket.accept();
-            System.out.println("Connection Accepted");
+    Socket socket = serverSocket.accept();
+    System.out.println("Client Connected");
 
-            DataInputStream input = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
+    BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-            String line = "";
-            while(!line.equals("exit")){
-                line = input.readUTF();
-                System.out.println(line);
-            }
+    String message;
+    while ((message = input.readLine()) != null) {
+        System.out.println(message);
 
-            System.out.println("Closing connection");
-            socket.close();
-            input.close();
-            System.out.println("Connection Closed");
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        if (message.equals("exit")) break;
     }
 
-    public static void main() {
-        Server server = new Server(5000);
-    }
+    socket.close();
+    serverSocket.close();
 }

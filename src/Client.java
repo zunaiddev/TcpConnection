@@ -1,35 +1,19 @@
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
-import java.net.InetAddress;
-import java.net.Socket;
+void main() throws IOException {
+    Scanner scanner = new Scanner(System.in);
+    Socket socket = new Socket("localhost", 5000);
 
-public class Client {
+    System.out.println("Connected to " + socket.getInetAddress().getHostName());
 
-    public Client(int port) {
-        try{
-            Socket socket = new Socket(InetAddress.getLocalHost(), port);
-            System.out.println("Connected to " + socket.getInetAddress() + ":" + socket.getLocalPort());
+    OutputStream output = socket.getOutputStream();
 
-            DataInputStream input = new DataInputStream(System.in);
-            DataOutputStream output = new DataOutputStream(socket.getOutputStream());
+    while (true) {
+        System.out.print("Enter your message: ");
+        String message = scanner.nextLine() + "\n";
 
-            String line = "";
+        output.write(message.getBytes());
 
-            while(!line.equals("exit")){
-                line = input.readLine();
-                output.writeUTF(line);
-            }
-
-            input.close();
-            output.close();
-            socket.close();
-            System.out.println("Client closed");
-        } catch(Exception e){
-            System.out.println(e.getMessage());
-        }
+        if (message.equals("exit")) break;
     }
 
-    static void main() {
-        Client client = new Client(5000);
-    }
+    socket.close();
 }
