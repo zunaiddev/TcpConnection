@@ -6,6 +6,7 @@ out/
 .kotlin
 TcpProject.iml
 
+.env
 ### Eclipse ###
 .apt_generated
 .classpath
