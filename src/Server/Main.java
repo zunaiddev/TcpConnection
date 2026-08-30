@@ -1,7 +1,10 @@
 package Server;
 
+import java.io.IOException;
+
 public class Main {
-    static void main() {
+    static void main() throws IOException {
         Server server = new Server();
+        server.start();
     }
 }

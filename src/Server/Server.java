@@ -1,17 +1,24 @@
 package Server;
 
+import Helper.IncomingMessageReader;
+
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Scanner;
 
 class Server {
-    public void start() throws IOException {
-        Scanner scanner = new Scanner(System.in);
-        ServerSocket serverSocket = new ServerSocket(5000);
-        System.out.println("Waiting for client...");
+    private final int PORT;
+    private final Scanner scanner;
 
-        System.out.println(serverSocket);
+    public Server() {
+        this.PORT = Integer.parseInt(System.getenv("PORT"));
+        scanner = new Scanner(System.in);
+    }
+
+    public void start() throws IOException {
+        ServerSocket serverSocket = new ServerSocket(PORT);
+        System.out.println("Waiting for client...");
 
         Socket socket = serverSocket.accept();
         System.out.println("Client Connected");
@@ -19,21 +26,7 @@ class Server {
         BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         BufferedWriter output = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
 
-        Thread thread = new Thread(() -> {
-            try {
-                String message;
-
-                while ((message = input.readLine()) != null) {
-                    System.out.println("Client: " + message);
-
-                    if (message.equals("exit")) break;
-                }
-            } catch (Exception e) {
-                System.out.println(e.getMessage());
-                System.out.println("Client Disconnected");
-            }
-
-        });
+        Thread thread = new Thread(IncomingMessageReader.read(input, "CLIENT"));
 
         thread.start();
 

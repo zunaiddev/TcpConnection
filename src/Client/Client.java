@@ -1,32 +1,28 @@
 package Client;
 
+import Helper.IncomingMessageReader;
+
 import java.io.*;
 import java.net.Socket;
 import java.util.Scanner;
 
 class Client {
+    private final int PORT;
+
+    public Client() {
+        this.PORT = Integer.parseInt(System.getenv("PORT"));
+    }
+
     public void start() throws IOException {
         Scanner scanner = new Scanner(System.in);
-        Socket socket = new Socket("localhost", 5000);
+        Socket socket = new Socket("localhost", PORT);
 
         System.out.println("Connected to " + socket.getInetAddress().getHostName());
 
         BufferedReader input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
         BufferedWriter output = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
 
-        Thread thread = new Thread(() -> {
-            try {
-                String message;
-
-                while ((message = input.readLine()) != null) {
-                    System.out.println("Server: " + message);
-
-                    if (message.equals("exit")) break;
-                }
-            } catch (IOException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-        });
+        Thread thread = new Thread(IncomingMessageReader.read(input, "SERVER"));
 
         thread.start();
 
