@@ -1,10 +1,6 @@
 public class Test {
-
-    public Test(){
-        System.out.println("Test Class: Constructor");
+    public static void main(String[] args) {
+        boolean str;
+        System.out.println(str = false);
     }
-
-   public static void print(){
-       System.out.println("Test Class: Print method");
-   }
 }
